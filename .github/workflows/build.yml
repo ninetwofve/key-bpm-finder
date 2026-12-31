@@ -1,0 +1,21 @@
+name: Build Key BPM Finder
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the VST3 for Intel Macs (macOS 10.15 and newer)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          cmake --build build --target KeyBpmFinder_VST3 --config Release -j4
+      - name: Zip it
+        run: ditto -c -k --keepParent "build/KeyBpmFinder_artefacts/Release/VST3/Key BPM Finder.vst3" KeyBpmFinder-vst3.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyBpmFinder
+          path: KeyBpmFinder-vst3.zip
